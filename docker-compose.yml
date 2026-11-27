@@ -1,0 +1,11 @@
+# Start the whole app with one command:   docker compose up
+# Then open:                              http://localhost:8080
+# No secret keys are needed.
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./app:/usr/share/nginx/html:ro
+    restart: unless-stopped

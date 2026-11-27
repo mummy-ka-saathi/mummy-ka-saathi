@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff4e8">
+  <title>मम्मी का साथी</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>मम्मी का साथी</h1>
+      <p class="tag">बोलिए, मैं सुन रही हूँ</p>
+    </header>
+
+    <section class="mic-area">
+      <button id="mic" class="mic" type="button" aria-label="बोलने के लिए माइक दबाइए" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">
+          <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+      </button>
+      <p id="status" class="status" role="status" aria-live="polite">बोलने के लिए माइक दबाइए</p>
+      <p id="heard" class="heard" hidden></p>
+      <p id="note" class="note"></p>
+    </section>
+
+    <section id="confirm" class="confirm" hidden></section>
+    <section id="answer" class="answer" hidden></section>
+
+    <section class="alt">
+      <p class="alt-title">या यहाँ से चुनिए</p>
+      <div id="samples" class="samples"></div>
+      <form id="type-form" class="type-form">
+        <label for="type-input" class="sr">अपना सवाल लिखिए</label>
+        <input id="type-input" type="text" placeholder="या यहाँ लिखकर पूछिए" autocomplete="off">
+        <button type="submit" class="primary">पूछिए</button>
+      </form>
+    </section>
+
+    <footer>
+      <p>मैं डॉक्टर नहीं हूँ। मैं दवाई या खुराक नहीं बताती।</p>
+      <p>आपकी बातें, फ़ोटो या नाम कहीं सेव नहीं होते।</p>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

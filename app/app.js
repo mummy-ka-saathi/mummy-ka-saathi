@@ -1,15 +1,17 @@
 /*
  * Mummy ka Saathi - the screen.
  *
- * One big microphone button. She taps it, speaks in Hindi or Hinglish,
- * and hears + reads one calm answer. Nothing is stored and nothing is sent
- * to our own server. (The browser's own speech service turns voice into text.)
+ * One big microphone button. She taps it, speaks in Hindi or Hinglish, and hears + reads
+ * one calm answer. Nothing is stored and nothing is sent to our own server.
+ * (The browser's own speech service turns voice into text.)
  *
  * Handles the real-life problems from the brief:
  *   - noise / unclear audio  -> asks her to repeat, never guesses
  *   - doubtful recognition   -> shows what it heard and asks "Haan / Nahi"
+ *   - a wrongly heard word   -> "फिर से बोलिए" (one tap) or "सुधारिए" (fix the text and ask again)
  *   - mixed Hindi + English  -> recognised as Hindi, English words still match
  *   - no mic / unsupported   -> typing box and sample questions still work
+ *   - the child's age        -> tap an age (optional) or just say it; answers change where age matters
  */
 (function () {
   "use strict";
@@ -26,14 +28,17 @@
   var typeForm = $("type-form");
   var typeInput = $("type-input");
   var samplesEl = $("samples");
+  var ageEl = $("age-chips");
   var noteEl = $("note");
 
   var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var recognition = null;
   var listening = false;
   var lastSpeech = "";
+  var lastQuestion = "";
   var pendingText = "";
   var gotResult = false;
+  var ageChip = null; // the age she tapped: {label, months}, or null
 
   var CONFIDENCE_OK = 0.75; // below this we ask her to confirm what we heard
 
@@ -58,6 +63,13 @@
     if (cls) node.className = cls;
     if (text) node.textContent = text;
     return node;
+  }
+
+  function button(cls, label, onClick) {
+    var b = el("button", cls, label);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
   }
 
   // ---------- speaking the answer aloud ----------
@@ -116,17 +128,20 @@
     if (a.family) {
       answerBox.appendChild(section("घर वालों से कहने के लिए", a.family, "family"));
     }
-    answerBox.appendChild(section("डॉक्टर के पास कब जाएँ", a.doctor, "doctor"));
+    answerBox.appendChild(section(a.doctorTitle || "डॉक्टर के पास कब जाएँ", a.doctor, "doctor"));
+
+    if (a.ageLabel) {
+      answerBox.appendChild(el("p", "note age-note", "बच्चे की उम्र " + a.ageLabel + " मानकर जवाब दिया है।"));
+    } else if (a.askAge) {
+      answerBox.appendChild(
+        el("p", "note age-note", "बच्चे की उम्र बताइए (ऊपर चुनिए या बोलिए, जैसे \"6 महीने का बच्चा\"), तो जवाब और सही होगा।")
+      );
+    }
 
     var actions = el("div", "actions");
-    var again = el("button", "ghost", "🔊 दोबारा सुनिए");
-    again.type = "button";
-    again.addEventListener("click", function () { speak(lastSpeech); });
-    var next = el("button", "ghost", "नया सवाल पूछिए");
-    next.type = "button";
-    next.addEventListener("click", resetScreen);
-    actions.appendChild(again);
-    actions.appendChild(next);
+    actions.appendChild(button("ghost", "🔊 दोबारा सुनिए", function () { speak(lastSpeech); }));
+    actions.appendChild(button("ghost", "🎤 फिर से बोलिए", askByVoiceAgain));
+    actions.appendChild(button("ghost", "✏️ सुधारिए", editQuestion));
     answerBox.appendChild(actions);
 
     answerBox.appendChild(
@@ -139,9 +154,25 @@
   }
 
   function answerFor(text) {
+    lastQuestion = text;
     heardEl.textContent = "आपका सवाल: " + text;
     heardEl.hidden = false;
-    showAnswer(Engine.answer(text));
+    showAnswer(Engine.answer(text, ageChip));
+  }
+
+  // The browser sometimes hears a wrong word ("बेटी" -> "बैटरी"). She can fix the text and ask again.
+  function editQuestion() {
+    stopSpeaking();
+    typeInput.value = lastQuestion;
+    typeInput.focus();
+    typeInput.select();
+    typeForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function askByVoiceAgain() {
+    resetScreen();
+    if (recognition) toggleMic();
+    else typeInput.focus();
   }
 
   // ---------- "did you mean this?" for doubtful recognition ----------
@@ -265,13 +296,27 @@
     }
   }
 
-  // ---------- typing and sample questions (works without a microphone) ----------
+  // ---------- typing, sample questions and the child's age (all work without a microphone) ----------
   function buildSamples() {
     Data.SAMPLES.forEach(function (text) {
-      var b = el("button", "chip", text);
-      b.type = "button";
-      b.addEventListener("click", function () { answerFor(text); });
-      samplesEl.appendChild(b);
+      samplesEl.appendChild(button("chip", text, function () { answerFor(text); }));
+    });
+  }
+
+  function buildAges() {
+    Data.AGES.forEach(function (age) {
+      var chip = button("chip", age.label, function () {
+        ageChip = ageChip && ageChip.months === age.months ? null : age; // tap again to clear
+        Array.prototype.forEach.call(ageEl.children, function (c) {
+          var on = !!ageChip && c.textContent === ageChip.label;
+          c.classList.toggle("active", on);
+          c.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        // If an answer is on screen, give it again for the age she just chose.
+        if (lastQuestion && !answerBox.hidden) answerFor(lastQuestion);
+      });
+      chip.setAttribute("aria-pressed", "false");
+      ageEl.appendChild(chip);
     });
   }
 
@@ -286,6 +331,7 @@
   // ---------- start ----------
   function init() {
     buildSamples();
+    buildAges();
     if (setupRecognition()) {
       micBtn.addEventListener("click", toggleMic);
       setStatus("बोलने के लिए माइक दबाइए", "");

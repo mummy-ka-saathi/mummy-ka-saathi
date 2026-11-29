@@ -151,3 +151,8 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 0
 footer p { margin: 2px 0; }
 
 .sr { position: absolute; left: -9999px; }
+
+.age { margin: 4px 0 0; text-align: center; }
+.age .alt-title { margin: 0 0 8px; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.age-note { text-align: center; margin: 10px 0 0; }

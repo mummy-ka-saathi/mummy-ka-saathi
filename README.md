@@ -8,6 +8,20 @@ Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon, Round 2 proto
 
 **Live demo:** https://mummy-ka-saathi.github.io/mummy-ka-saathi/app/ (open in Chrome and allow the microphone)
 
+## What four mothers told me
+
+While building Mummy ka Saathi, I spoke to four mothers I know (names withheld). Much of what they said was similar. Here are two examples, translated from Hindi and lightly shortened:
+
+"We get tired, both physically and mentally. Sometimes even the children's father does not support us, and we become very irritable."
+
+"With two children, the elder one grows up before their time. Because of work we cannot give the children enough time, we get irritable, we often shout at the elder child, and we feel guilty afterwards."
+
+Mummy ka Saathi is built for these moments: a calm step for the mother, words to say to the family, and help with the elder child.
+
+One mother, who had never used an AI app, also told me (translated from Hindi): "What fun is there in an app? Talking face to face is more enjoyable." She is right. Mummy ka Saathi does not replace people. It is for the moments when no one is around, and it points to a doctor, a lactation consultant or a helpline when it matters.
+
+I also asked a mother I know to try the app. Her feedback, translated from Hindi: "The app is very good and answers my questions correctly, but it only answers the topics that are already written in it." She is right. This is a prototype with 18 written topics. Adding more topics, with an expert checking the health answers, is the next step.
+
 ## Run it
 
 ```
